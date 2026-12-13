@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+/data/*.db
+/data/*.db-*
+/data/.jwt_secret
+/storage/backups/*
+/storage/exports/*
+/storage/product_images/*
+/storage/qr_codes/*
+*.spec
+build/
+dist/

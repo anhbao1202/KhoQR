@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0f1d39">
+  <title>KhoQR • Quản lý kho thông minh</title>
+  <link rel="stylesheet" href="/static/style.css?v=5">
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand"><span class="mark">▦</span><div><strong>KhoQR</strong><small>WAREHOUSE MOBILE</small></div></div>
+      <div class="account"><span class="online-dot"></span><span id="currentUser" class="user"></span></div>
+    </header>
+    <section id="loginSection" class="login-box">
+      <div class="login-art"><span class="login-logo">▦</span><span class="login-pill">● Hệ thống quản lý kho</span><h1>Chào mừng trở lại!</h1><p>Đăng nhập để quản lý sản phẩm và thực hiện thao tác bằng mã QR.</p></div>
+      <div class="login-form-card"><div class="form-title">Đăng nhập tài khoản</div>
+        <form id="loginForm">
+          <label>Tên đăng nhập<input id="username" required autocomplete="username" placeholder="Nhập tên đăng nhập"></label>
+          <label>Mật khẩu<input id="password" required type="password" autocomplete="current-password" placeholder="Nhập mật khẩu"></label>
+          <button type="submit" class="primary wide">Đăng nhập hệ thống <span>→</span></button>
+        </form><div id="loginError" class="error" role="alert"></div>
+      </div>
+      <div class="login-bottom">KhoQR • An toàn, nhanh chóng, dễ sử dụng</div>
+    </section>
+    <section id="appSection" hidden>
+      <div class="workspace">
+        <div class="top-intro"><div><span class="eyebrow">KHÔNG GIAN LÀM VIỆC</span><h1>Kho hàng của bạn<span class="highlight-dot">.</span></h1><p>Quét mã, kiểm kê và cập nhật tồn kho chỉ trong vài thao tác.</p></div><button id="logoutBtn" class="logout" title="Đăng xuất">⇥ <span>Đăng xuất</span></button></div>
+        <nav class="tabs" aria-label="Chức năng kho"><button data-tab="scan" class="selected"><span class="tab-icon">⌗</span> Quét QR</button><button data-tab="stock"><span class="tab-icon">▤</span> Tồn kho</button><button data-tab="count"><span class="tab-icon">☑</span> Kiểm kê</button><button data-tab="history"><span class="tab-icon">◷</span> Lịch sử</button></nav>
+        <main>
+          <section id="panel-scan" class="panel">
+            <div class="heading"><span class="eyebrow">01 / QUÉT & THAO TÁC</span><h2>Quét mã QR <span class="title-icon">⌗</span></h2><p>Đưa camera vào tem sản phẩm hoặc kiện hàng để tra cứu.</p></div>
+            <div class="scan-card"><div class="scan-card-top"><span>● CAMERA QUÉT MÃ</span><span class="secure-tag">Bảo mật</span></div>
+              <div id="scanner" class="scanner"><div id="reader"></div><div id="nativeVideoContainer" hidden><video id="scanVideo" playsinline muted></video></div><div class="scan-placeholder" id="scanPlaceholder"><div class="reticle"><span>⌗</span></div><strong>Sẵn sàng quét mã</strong><small>Nhấn nút bên dưới để bật camera</small></div></div>
+              <p id="scanStatus" role="status" aria-live="polite" style="font-size:13px;color:#4E6382;padding:10px 2px;margin:0;">Nhấn Bắt đầu quét để nhận diện mã QR.</p>
+              <div class="button-grid"><button id="startScan" class="primary">⌗ &nbsp; Bắt đầu quét</button><button id="stopScan" class="outline">Dừng camera</button></div>
+            </div>
+            <div class="card manual"><div class="card-heading"><span class="card-icon">⌕</span><div><h3>Tra cứu bằng mã</h3><p>Dành cho trường hợp không sử dụng được camera</p></div></div><label for="manualCode">Mã sản phẩm hoặc mã kiện</label><div class="inline"><input id="manualCode" placeholder="VD: KHOQR:P:SP001"><button id="lookupBtn" class="secondary">Tra cứu</button></div></div>
+            <div id="scanResult" class="result" hidden></div>
+            <div id="scanCountBox" class="card" hidden><div class="card-heading"><span class="card-icon">☑</span><div><h3>Kiểm kê bằng mã QR</h3><p id="scanCountInfo" class="muted"></p></div></div><label>Số lượng thực tế<input id="scanCountActual" type="number" min="0" value="0"></label><button id="commitScanCount" class="primary wide">Ghi nhận số kiểm kê</button><button id="leaveScanCount" class="outline wide">Thoát chế độ kiểm kê</button></div>
+            <div id="actionBox" class="card" hidden><div class="card-heading"><span class="card-icon">⇄</span><div><h3>Thực hiện nghiệp vụ</h3><p>Vui lòng kiểm tra thông tin trước khi xác nhận</p></div></div><div class="grid2"><label>Nghiệp vụ<select id="actionKind"><option value="IN">Nhập kho</option><option value="OUT">Xuất kho</option></select></label><label>Số lượng<input id="actionQty" type="number" min="1" value="1"></label></div><label>Vị trí kho<select id="actionLoc"></select></label><label>Ghi chú<input id="actionNote" placeholder="Nội dung ghi chú (nếu có)"></label><button id="commitAction" class="primary wide">Xác nhận nghiệp vụ →</button><small id="packageHint"></small></div>
+          </section>
+          <section id="panel-stock" class="panel" hidden><div class="heading"><span class="eyebrow">02 / QUẢN LÝ HÀNG HÓA</span><h2>Tồn kho hiện tại</h2><p>Tìm kiếm và theo dõi tồn theo khu vực, kệ, ô.</p></div><div class="card"><label for="stockSearch">Tìm sản phẩm</label><div class="inline"><input id="stockSearch" placeholder="Mã hoặc tên sản phẩm"><button id="refreshStock" class="secondary">Tìm kiếm</button></div></div><div id="stockList" class="list"></div></section>
+          <section id="panel-count" class="panel" hidden><div class="heading"><span class="eyebrow">03 / KIỂM SOÁT TỒN</span><h2>Kiểm kê kho</h2><p>Ghi nhận số lượng thực tế, sau đó Admin duyệt chênh lệch.</p></div><div class="card"><div class="card-heading"><span class="card-icon">☑</span><div><h3>Phiếu kiểm kê mới</h3><p>Chọn vị trí cần kiểm kê</p></div></div><label>Vị trí kho<select id="countLoc"></select></label><button id="createCount" class="primary wide">+ Tạo phiếu kiểm kê</button></div><div id="countList" class="list"></div><div id="countDetail" class="card" hidden></div></section>
+          <section id="panel-history" class="panel" hidden><div class="heading"><span class="eyebrow">04 / NHẬT KÝ HỆ THỐNG</span><h2>Lịch sử giao dịch</h2><p>Các hoạt động nhập, xuất và biến động tồn kho gần đây.</p></div><div id="historyList" class="list"></div></section>
+        </main>
+      </div>
+    </section>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <footer>KhoQR Warehouse System <span>•</span> Powered by FastAPI</footer>
+  </div>
+  <script src="/static/app.js?v=4"></script>
+</body>
+</html>
