@@ -96,6 +96,8 @@ def transfer_create(db,user,payload):
         db.rollback();fail(409,'Điều chuyển không thể hoàn thành')
 
 def start_count(db,user,location_id):
+    # Serialize the open-session check and snapshot on SQLite.
+    db.execute(update(Location).where(Location.id == location_id).values(zone=Location.zone))
     if not db.get(Location,location_id): fail(404,'Vị trí không tồn tại')
     if db.scalar(select(CountSession).where(CountSession.location_id==location_id,CountSession.status=='OPEN')):
         fail(409,'Vị trí này đang có phiếu kiểm kê chưa hoàn tất')
@@ -108,10 +110,20 @@ def start_count(db,user,location_id):
     audit(db,user,'COUNT_START',code);db.commit()
     return {'id':session.id,'code':code,'status':'OPEN'}
 
+def open_count_for_update(db, count_id):
+    # Reserve the SQLite writer before reading quantities or changing count lines.
+    result = db.execute(update(CountSession).where(
+        CountSession.id == count_id, CountSession.status == 'OPEN'
+    ).values(status='OPEN'))
+    if not result.rowcount:
+        if not db.get(CountSession, count_id):
+            fail(404, 'Không tìm thấy phiếu kiểm kê')
+        fail(409, 'Phiếu đã duyệt hoặc đã hủy')
+    return db.get(CountSession, count_id)
+
+
 def approve_count(db,user,count_id):
-    session=db.get(CountSession,count_id)
-    if not session: fail(404,'Không tìm thấy phiếu kiểm kê')
-    if session.status!='OPEN': fail(400,'Phiếu đã được duyệt')
+    session = open_count_for_update(db, count_id)
     if not session.lines: fail(400,'Phiếu kiểm kê chưa có dòng nào')
     if any(line.actual is None for line in session.lines): fail(400,'Chưa nhập đủ số lượng kiểm đếm')
     # Compare to CURRENT stock; stale snapshots must not overwrite transactions made during counting.

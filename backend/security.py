@@ -46,8 +46,12 @@ def _get_secret():
 JWT_SECRET=_get_secret()
 security=HTTPBearer(auto_error=False)
 
+def session_id(user):
+    from backend.database import DB_PATH
+    return hashlib.sha256((str(DB_PATH)+user.role+user.password_hash).encode()).hexdigest()
+
 def make_token(user):
-    return jwt.encode({'sub':str(user.id),'exp':datetime.now(timezone.utc)+timedelta(hours=12)},JWT_SECRET,algorithm='HS256')
+    return jwt.encode({'sid':session_id(user),'sub':str(user.id),'exp':datetime.now(timezone.utc)+timedelta(hours=12)},JWT_SECRET,algorithm='HS256')
 
 def current_user(credentials:HTTPAuthorizationCredentials=Depends(security),db:Session=Depends(get_db)):
     if not credentials: raise HTTPException(401,'Vui lòng đăng nhập')
@@ -56,9 +60,19 @@ def current_user(credentials:HTTPAuthorizationCredentials=Depends(security),db:S
         user=db.get(User,int(data['sub']))
     except (jwt.PyJWTError,KeyError,ValueError,TypeError):
         raise HTTPException(401,'Phiên đăng nhập không hợp lệ hoặc đã hết hạn')
-    if not user or not user.active: raise HTTPException(401,'Tài khoản không hoạt động')
+    if not user or not user.active or data.get('sid')!=session_id(user): raise HTTPException(401,'Tài khoản không hoạt động')
     return user
 
 def admin_only(user:User=Depends(current_user)):
     if user.role!='ADMIN': raise HTTPException(403,'Chỉ ADMIN được thao tác')
+    return user
+
+def manager(user:User=Depends(current_user)):
+    if user.role not in ('ADMIN','QUAN_LY'):
+        raise HTTPException(403,'Cần quyền quản lý')
+    return user
+
+def operator(user:User=Depends(current_user)):
+    if user.role not in ('ADMIN','QUAN_LY','NHAN_VIEN'):
+        raise HTTPException(403,'Không có quyền điều chuyển hoặc nhập xuất')
     return user

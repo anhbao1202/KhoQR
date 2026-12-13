@@ -1,4 +1,5 @@
 """Qt desktop accesses local SQLite only through the FastAPI HTTP API."""
+import os
 import json
 import urllib.request
 import urllib.error
@@ -7,7 +8,7 @@ class ApiError(Exception):pass
 
 class ApiClient:
     def __init__(self,base='http://127.0.0.1:8000'):
-        self.base=base.rstrip('/')
+        self.base=os.getenv('KHOQR_API_URL',base).rstrip('/')
         self.token=''
         self.user={}
     def request(self,path,method='GET',data=None,raw=False,headers=None):
@@ -20,7 +21,7 @@ class ApiClient:
             else:payload=json.dumps(data,ensure_ascii=False).encode('utf-8');h['Content-Type']='application/json'
         request=urllib.request.Request(self.base+path,data=payload,headers=h,method=method)
         try:
-            with urllib.request.urlopen(request,timeout=20) as response:
+            with urllib.request.urlopen(request,timeout=35) as response:
                 result=response.read()
                 if raw:return result
                 return json.loads(result.decode('utf-8')) if result else {}

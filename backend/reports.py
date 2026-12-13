@@ -23,6 +23,7 @@ def spreadsheet(title,headers,rows):
     for i,vals in enumerate(rows,5):
         for j,value in enumerate(vals,1):
             cell=ws.cell(i,j,value)
+            if cell.data_type=="f": cell.data_type="s"
             cell.alignment=Alignment(vertical='center')
             if i%2==0:cell.fill=PatternFill('solid',fgColor='F1F7FD')
     for j,name in enumerate(headers,1):

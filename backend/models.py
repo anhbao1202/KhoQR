@@ -159,3 +159,32 @@ class AuditLog(Base):
     action=Column(String(70),nullable=False)
     detail=Column(String(800),default='')
     created_at=Column(DateTime(timezone=True),default=now,nullable=False)
+
+class Task(Base):
+    __tablename__ = 'tasks'
+    id = Column(Integer, primary_key=True)
+    title = Column(String(180), nullable=False)
+    owner = Column(Integer, ForeignKey('users.id'), nullable=False)
+    author = Column(Integer, ForeignKey('users.id'), nullable=False)
+    due = Column(DateTime, nullable=False)
+    priority = Column(String, default='Thường')
+    state = Column(String, default='NEW')
+    note = Column(String, default='')
+    proof = Column(Text, default='')
+    created_at = Column(DateTime, default=now)
+
+class Notice(Base):
+    __tablename__ = 'notices'
+    id = Column(Integer, primary_key=True)
+    recipient = Column(Integer, ForeignKey('users.id'), nullable=False)
+    message = Column(String, nullable=False)
+    created_at = Column(DateTime, default=now)
+
+class Conversation(Base):
+    __tablename__ = 'ai_conversations'
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey('users.id'), nullable=False)
+    role = Column(String(20), nullable=False)
+    question = Column(Text, nullable=False)
+    answer = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=now)

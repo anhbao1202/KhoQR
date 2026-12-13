@@ -66,8 +66,10 @@ def test_full_khoqr_flow():
             assert result.status_code==200 and result.content[:2]==b'PK'
         bad=c.get('/api/reports/counts.xlsx?start=2030-01-01&end=2020-01-01',headers=auth)
         assert bad.status_code==400
-        req('POST','/api/users',{'username':'employee','full_name':'NV kho','password':'12345678','role':'NHAN_VIEN'})
-        emp=c.post('/api/auth/login',json={'username':'employee','password':'12345678'}).json()
+        from secrets import token_urlsafe
+        employee_password = token_urlsafe(20)
+        req('POST','/api/users',{'username':'employee','full_name':'NV kho','password':employee_password,'role':'NHAN_VIEN'})
+        emp=c.post('/api/auth/login',json={'username':'employee','password':employee_password}).json()
         forbidden=c.post('/api/products',json={'sku':'SP002','name':'Chuột','category_id':cat['id'],'unit_id':unit['id']},
             headers={'Authorization':'Bearer '+emp['access_token']})
         assert forbidden.status_code==403
@@ -92,5 +94,101 @@ def test_full_khoqr_flow():
         req('POST',f"/api/counts/{new_count['id']}/lines",{'product_id':prod['id'],'actual':4})
         req('POST',f"/api/counts/{new_count['id']}/approve")
         assert req('GET','/api/products/'+str(prod['id']))['quantity']==17
+        # A receipt during a count invalidates its snapshot. Preserve all movements.
+        start_path = f"/api/counts/start/{loc3['id']}"
+        old = req('POST',start_path)
+        path = f"/api/counts/{old['id']}"
+        line = req('GET',path)['lines'][0]
+        req('PATCH',f"{path}/lines/{line['id']}",{'actual':3})
+        req('POST','/api/receipts/IN',{'items':[{'product_id':prod['id'],
+            'location_id':loc3['id'],'quantity':2}]})
+        req('POST',path+'/approve',expect=409)
+        req('POST',start_path,expect=409)
+        staff={'Authorization':'Bearer '+emp['access_token']}
+        assert c.post(path+'/cancel',headers=staff).status_code==403
+        assert c.get('/api/products',headers=staff).json()[0]['price_vnd'] is None
+        assert req('POST',path+'/cancel')['status']=='CANCELLED'
+        req('POST',path+'/approve',expect=409)
+        req('PATCH',f"{path}/lines/{line['id']}",{'actual':0},expect=409)
+        fresh=req('POST',start_path)
+        assert req('GET',f"/api/counts/{fresh['id']}")['lines'][0]['expected']==6
+        assert req('GET','/api/products/'+str(prod['id']))['quantity']==19
+        assert any(a['action']=='COUNT_CANCEL' for a in req('GET','/api/audit'))
         # Cannot delete a category referenced by a product.
         req('DELETE',f"/api/categories/{cat['id']}",expect=409)
+
+
+def test_staff_workflow_and_gemini(monkeypatch):
+    from backend import smart
+    from backend.security import make_token
+    import base64
+    import json
+    from PIL import Image
+
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    with TestClient(app) as c, SessionLocal() as s:
+        accounts = {}
+        for role in ("ADMIN", "QUAN_LY", "NHAN_VIEN", "KIEM_KE"):
+            u = User(username="flow_"+role, full_name="Tên riêng "+role, role=role,
+                     password_hash=hash_password("temporary-test"))
+            s.add(u)
+            s.flush()
+            accounts[role] = (u.id, {"Authorization": "Bearer "+make_token(u)})
+        s.commit()
+        _, admin = accounts["ADMIN"]
+        _, manager = accounts["QUAN_LY"]
+        uid, employee = accounts["NHAN_VIEN"]
+        _, counter = accounts["KIEM_KE"]
+        job = {"title":"Đếm hàng", "owner":uid, "due":"2030-02-01T17:00:00+07:00"}
+        assert c.post("/api/tasks",json=job,headers=employee).status_code == 403
+        assert c.get("/api/users",headers=manager).status_code == 403
+        assert c.get("/api/reports/stock.xlsx",headers=employee).status_code == 403
+        assert c.post("/api/receipts/IN",json={"items":[dict(product_id=1,location_id=1,quantity=1)]},headers=counter).status_code == 403
+        task = c.post("/api/tasks",json=job,headers=manager).json()
+        path = f"/api/tasks/{task['id']}"
+        assert c.get('/api/board',headers=counter).json()['jobs']==[]
+        board=c.get('/api/board',headers=employee).json()
+        assert board['value'] is None and len(board['team'])==1 and board['notices']
+        assert c.patch(path,json={"state":"DOING"},headers=counter).status_code==403
+        assert c.patch(path,json={"state":"DONE"},headers=admin).status_code==409
+        assert c.patch(path,json={"state":"DOING"},headers=employee).status_code==200
+        image=io.BytesIO()
+        Image.new('RGB',(4,4)).save(image,'PNG')
+        photo=base64.b64encode(image.getvalue()).decode()
+        assert c.patch(path,json={"state":"REVIEW","proof":photo},headers=employee).status_code==200
+        assert c.get(path+'/proof',headers=counter).status_code==404
+        assert c.get(path+'/proof',headers=manager).json()['proof']
+        assert c.patch(path,json={"state":"DONE"},headers=employee).status_code==403
+        assert c.patch(path,json={"state":"DONE"},headers=manager).status_code==200
+
+        payload={"question":"Tổng hợp báo cáo", "image":photo}
+        assert c.post('/api/assistant',json=payload,headers=employee).status_code==503
+        monkeypatch.setenv("GEMINI_API_KEY","mock")
+        class Reply:
+            status_code=200
+            def raise_for_status(self): pass
+            def json(self):
+                answer={"answer":"Đề xuất","draft":job,"invoice":[{"sku":"SP001","quantity":1}]}
+                return {"candidates":[{"content":{"parts":[{"text":json.dumps(answer)}]}}]}
+        def post(url,**kwargs):
+            assert url.startswith("https://generativelanguage.googleapis.com/")
+            sent=str(kwargs['json'])
+            assert 'password_hash' not in sent and 'Tên riêng' not in sent
+            return Reply()
+        monkeypatch.setattr(smart.httpx,'post',post)
+        assert c.post('/api/assistant',json=payload,headers=employee).json()=={"answer":"Đề xuất"}
+        result=c.post('/api/assistant',json=payload,headers=admin).json()
+        assert result['draft']['owner']==uid and result['invoice']
+        assert len(c.get('/api/assistant/history',headers=admin).json())==1
+        assert c.get('/api/assistant/history',headers=counter).json()==[]
+        assert c.delete('/api/assistant/history',headers=admin).status_code==200
+        assert c.get('/api/assistant/history',headers=admin).json()==[]
+        assert c.post('/api/notices',json={'message':'Đổi ca','recipient':uid},headers=manager).status_code==200
+        assert 'Đổi ca' in c.get('/api/notices/latest',headers=employee).json()['message']
+        assert c.get('/api/notices/latest',headers=counter).json()['id']==0
+        assert len(c.get('/api/board',headers=employee).json()['jobs'])==1
+        for ext,magic in [('pdf',b'%PDF'),('xlsx',b'PK')]:
+            assert c.post('/api/summary/'+ext,json={"text":"=1+1"},headers=admin).content.startswith(magic)
+        assert c.patch(f'/api/users/{uid}',headers=admin,json=dict(
+            role='KIEM_KE',full_name='Tên mới',password='test-reset')).status_code==200
+        assert c.get('/api/board',headers=employee).status_code==401

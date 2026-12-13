@@ -11,60 +11,40 @@ from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QHBo
 from desktop.api_client import ApiClient,ApiError
 
 STYLE='''
-QMainWindow, QWidget, QDialog {background:#F5F7FB; color:#18243C; font-family:"Segoe UI"; font-size:13px;}
+QWidget,QDialog,QMainWindow {background:#171109;color:#fff1dd;font:14px "Segoe UI";}
 QLabel {background:transparent;}
-QLabel#heading {font-size:29px; font-weight:800; color:#172B4D;}
-QLabel#subtitle {font-size:13px; color:#71829A;}
-QFrame#sidebar {background:#101B32;border:0;}
-QFrame#sidebar QLabel {background:transparent;color:#EEF4FF;}
-QLabel#navgroup {color:#7F94B3;font-size:10px;font-weight:800;letter-spacing:1.2px;padding:13px 12px 4px;}
-QPushButton#nav {background:transparent;border:0;border-radius:10px;color:#ADBBD2;text-align:left;font-weight:600;font-size:13px;padding:11px 13px;min-height:18px;}
-QPushButton#nav:hover {background:#1C2E4C;color:white;}
-QPushButton#nav[active="true"] {background:#2857DD;color:white;font-weight:800;}
-QFrame#topbar {background:white;border-bottom:1px solid #E7EDF5;}
-QFrame#topbar QLabel {background:transparent;}
-QFrame#hero {background:#182D66;border-radius:19px;}
-QFrame#hero QLabel {color:white;}
-QFrame#stat {background:white;border:1px solid #E5EBF4;border-radius:16px;}
-QFrame#stat QLabel {background:transparent;}
-QFrame#surface {background:white;border:1px solid #E5EBF4;border-radius:17px;}
-QFrame#surface QLabel {background:transparent;}
-QPushButton {background:#305CE8;border:1px solid #305CE8;color:white;border-radius:9px;padding:10px 15px;font-weight:700;min-height:20px;}
-QPushButton:hover {background:#224BD0;border-color:#224BD0;}
-QPushButton:disabled {background:#E2E8F0;color:#8794A6;border-color:#E2E8F0;}
-QPushButton#light {background:#EDF3FF;border:1px solid #DCE7FF;color:#2751BC;}
-QPushButton#danger {background:#D94B5B;border-color:#D94B5B;}
-QPushButton#topaction {background:#F1F5FB;border:1px solid #E4EAF3;color:#2A4264;padding:7px 13px;}
-QLineEdit,QComboBox,QSpinBox,QTextEdit {background:white;color:#192B45;border:1px solid #D8E2EF;border-radius:9px;padding:9px 11px;min-height:22px;selection-background-color:#C8D9FF;}
-QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QTextEdit:focus {border:2px solid #6186FF;}
-QTableWidget {background:white;alternate-background-color:#F8FAFE;border:1px solid #E2E9F3;border-radius:12px;gridline-color:#F0F3F8;selection-background-color:#E1EAFF;selection-color:#172D60;outline:none;}
-QTableWidget::item {padding:8px;border-bottom:1px solid #EEF2F7;}
-QHeaderView::section {background:#EFF3FA;color:#60718A;border:0;border-bottom:1px solid #E4EAF3;padding:12px;font-weight:800;}
-QDateEdit {background:white;color:#192B45;border:1px solid #D8E2EF;border-radius:9px;padding:9px 11px;min-height:28px;}
-QDateEdit:focus {border:2px solid #6186FF;}
-QDateEdit:disabled {background:#F0F3F8;color:#A1ADBE;}
-QDateEdit::drop-down {width:38px;border:0;border-left:1px solid #E1E8F2;background:#EFF4FF;border-top-right-radius:8px;border-bottom-right-radius:8px;}
-QDateEdit::down-arrow {image:none;width:0;height:0;}
-QCheckBox {spacing:9px;color:#425775;font-size:13px;}
-QCheckBox::indicator {width:17px;height:17px;}
-QCalendarWidget QWidget#qt_calendar_navigationbar {background:#244BCC;}
-QCalendarWidget QToolButton {color:white;background:#244BCC;border:0;border-radius:5px;padding:5px;}
-QCalendarWidget QToolButton:hover {background:#416BE6;}
-QCalendarWidget QAbstractItemView {background:white;color:#1D3151;selection-background-color:#305CE8;selection-color:white;outline:none;}
-QCalendarWidget QSpinBox {background:white;color:#192B45;}
+QLabel#heading {font-size:28px;font-weight:800;}
+QLabel#subtitle {color:#d5b895;}
+QFrame#sidebar,QFrame#topbar {background:#201a12;border:1px solid #473a2c;}
+QLabel#navgroup {color:#b59c7c;letter-spacing:1px;font-size:10px;padding:12px 10px 5px;}
+QPushButton {background:#412509;color:#ffab43;border:1px solid #754410;border-top:2px solid #935f29;border-radius:11px;font-weight:650;min-height:20px;padding:10px 14px;}
+QPushButton#light,QPushButton#topaction {background:#33291b;color:#ffedcf;border-color:#5a4935;}
+QPushButton#nav {background:transparent;border:1px solid transparent;text-align:left;padding:10px;color:#ffa232;}
+QPushButton#nav[active="true"],QPushButton#nav:hover,QPushButton:hover {background:#443729;border:1px solid #875018;color:#ffb652;}
+QPushButton#danger {background:#602b1e;color:#ffcdba;}
+QPushButton:disabled {color:#aa9176;background:#282017;border-color:#433626;}
+QFrame#hero,QFrame#surface,QFrame#stat {
+background:qlineargradient(x1:0,y1:0,x2:0.1,y2:1,stop:0 #514434,stop:0.05 #3b3124,stop:0.59 #251e14,stop:1 #4a3e32);
+border:1px solid #6a5741;border-top:2px solid #9a876e;border-radius:17px;}
+QLineEdit,QComboBox,QSpinBox,QTextEdit,QDateTimeEdit {background:#241c13;border:1px solid #665138;padding:9px;border-radius:9px;min-height:22px;selection-background-color:#85490e;}
+QLineEdit:focus,QComboBox:focus,QSpinBox:focus,QTextEdit:focus {border-color:#ff9919;}
+QTableWidget {background:#241c12;alternate-background-color:#302619;gridline-color:#443729;border:1px solid #5e4e39;border-radius:10px;selection-background-color:#714519;selection-color:#fff2da;}
+QTableWidget::item {padding:6px;}
+QHeaderView::section {background:#413426;color:#f1c995;border:0;padding:12px;font-weight:bold;}
 QScrollArea {border:0;background:transparent;}
-QScrollBar:vertical {width:8px;background:transparent;}
-QScrollBar::handle:vertical {background:#C7D2E3;border-radius:4px;min-height:24px;}
+QScrollBar:vertical {width:9px;background:#211b12;}
+QScrollBar::handle:vertical {background:#71604a;border-radius:4px;min-height:24px;}
 QScrollBar::add-line:vertical,QScrollBar::sub-line:vertical {height:0;}
+QCalendarWidget QAbstractItemView {background:#352819;color:#f8e6cb;selection-background-color:#884a11;}
 ''' 
 class LoginDialog(QDialog):
     def __init__(self,api):
         super().__init__();self.api=api
         self.setWindowTitle('KhoQR • Đăng nhập');self.setMinimumWidth(430)
         lay=QVBoxLayout(self);lay.setContentsMargins(36,34,36,32);lay.setSpacing(16)
-        head=QLabel('▦  KhoQR');head.setStyleSheet('font-size:31px;font-weight:800;color:#245CDA');lay.addWidget(head)
+        head=QLabel('▦  KhoQR');head.setStyleSheet('font-size:31px;font-weight:800;color:#ff9823');lay.addWidget(head)
         intro=QLabel('Đăng nhập để quản lý kho hàng của bạn');intro.setStyleSheet('color:#64748B;font-size:13px');lay.addWidget(intro);lay.addSpacing(12)
-        self.username=QLineEdit();self.username.setPlaceholderText('Tên đăng nhập');self.username.setText('admin')
+        self.username=QLineEdit();self.username.setPlaceholderText('Tên đăng nhập');self.username.setClearButtonEnabled(True)
         self.password=QLineEdit();self.password.setEchoMode(QLineEdit.EchoMode.Password);self.password.setPlaceholderText('Mật khẩu')
         lay.addWidget(QLabel('TÊN ĐĂNG NHẬP'));lay.addWidget(self.username);lay.addWidget(QLabel('MẬT KHẨU'));lay.addWidget(self.password)
         btn=QPushButton('Đăng nhập  →');btn.setMinimumHeight(44);btn.clicked.connect(self.sign_in);lay.addSpacing(5);lay.addWidget(btn)
@@ -74,24 +54,24 @@ class LoginDialog(QDialog):
         except ApiError as e:QMessageBox.warning(self,'Đăng nhập thất bại',str(e))
 
 class MiniChart(QWidget):
-    def __init__(self,points):super().__init__();self.points=points;self.setMinimumHeight(230)
+    def __init__(self,points):super().__init__();self.setStyleSheet('background:transparent');self.points=points;self.setMinimumHeight(230)
     def paintEvent(self,event):
         p=QPainter(self);p.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect=self.rect();L=55;T=24;B=40;R=15;h=max(20,rect.height()-T-B);w=max(20,rect.width()-L-R)
         maximum=max([1]+[max(x.get('nhap',0),x.get('xuat',0)) for x in self.points])*1.15
-        p.setPen(QPen(QColor('#CFDCE8'),1))
+        p.setPen(QPen(QColor('#695640'),1))
         for tick in range(5):
-            y=T+h*tick/4;p.drawLine(L,int(y),L+w,int(y));p.setPen(QColor('#75889C'))
-            p.drawText(5,int(y)+4,str(round(maximum*(4-tick)/4)));p.setPen(QPen(QColor('#CFDCE8'),1))
+            y=T+h*tick/4;p.drawLine(L,int(y),L+w,int(y));p.setPen(QColor('#d6b690'))
+            p.drawText(5,int(y)+4,str(round(maximum*(4-tick)/4)));p.setPen(QPen(QColor('#695640'),1))
         count=max(1,len(self.points));step=w/count
         for i,item in enumerate(self.points):
             center=L+(i+.5)*step;bw=min(27,step*.25)
-            for j,(key,color) in enumerate([('nhap','#2474B9'),('xuat','#20A88B')]):
+            for j,(key,color) in enumerate([('nhap','#ff951f'),('xuat','#ffdeac')]):
                 val=item.get(key,0);bar_h=h*val/maximum
                 x=center+(j-.5)*bw-1
                 p.setPen(Qt.PenStyle.NoPen);p.setBrush(QColor(color))
                 p.drawRoundedRect(int(x),int(T+h-bar_h),int(bw),int(bar_h),3,3)
-            p.setPen(QColor('#4C6580'));p.drawText(int(center-step*.4),int(T+h+20),int(step*.8),20,Qt.AlignmentFlag.AlignCenter,item['month'][5:])
+            p.setPen(QColor('#d6b690'));p.drawText(int(center-step*.4),int(T+h+20),int(step*.8),20,Qt.AlignmentFlag.AlignCenter,item['month'][5:])
         p.end()
 
 def table(headers,rows):
@@ -113,12 +93,12 @@ class MainWindow(QMainWindow):
          ('packages','▣   Kiện hàng'),('qr','▧   Mã QR & nhãn'),('stock','▥   Tồn kho'),
          ('in','↙   Nhập kho'),('out','↗   Xuất kho'),('transfer','⇄   Điều chuyển'),
          ('count','☑   Kiểm kê'),('locations','⌗   Vị trí kho'),('reports','▤   Báo cáo'),
-         ('history','◷   Nhật ký'),('users','♙   Tài khoản'),('settings','⚙   Cài đặt')]
-    GROUPS=[('TỔNG QUAN',['dashboard']),('QUẢN LÝ HÀNG HÓA',['products','catalog','packages','qr','stock']),
+         ('tasks','✓   Công việc'),('assistant','✦   Trợ lý Gemini'),('history','◷   Nhật ký'),('users','♙   Tài khoản'),('settings','⚙   Cài đặt')]
+    GROUPS=[('TỔNG QUAN',['dashboard','tasks','assistant']),('QUẢN LÝ HÀNG HÓA',['products','catalog','packages','qr','stock']),
             ('VẬN HÀNH KHO',['in','out','transfer','count','locations']),
             ('HỆ THỐNG',['reports','history','users','settings'])]
     def __init__(self,api):
-        super().__init__(); self.api=api; self.setWindowTitle('KhoQR  |  Warehouse Control Center')
+        super().__init__(); self.api=api; self.lead=api.user["role"] in ("ADMIN","QUAN_LY"); self.setWindowTitle('KhoQR  |  Warehouse Control Center')
         self.resize(1480,920); self.setMinimumSize(1060,690)
         self._buttons={}
         root=QWidget(); self.setCentralWidget(root)
@@ -127,7 +107,7 @@ class MainWindow(QMainWindow):
         side=QVBoxLayout(sidebar); side.setContentsMargins(15,24,15,17); side.setSpacing(5)
         brand=QLabel('▦   KhoQR'); brand.setStyleSheet('font-size:27px;font-weight:900;color:white;')
         side.addWidget(brand)
-        sub=QLabel('WAREHOUSE CONTROL CENTER');sub.setStyleSheet('color:#8FA8D1;font-size:10px;font-weight:750;letter-spacing:1px;')
+        sub=QLabel('WAREHOUSE CONTROL CENTER');sub.setStyleSheet('color:#d6b68c;font-size:10px;font-weight:750;letter-spacing:1px;')
         side.addWidget(sub); side.addSpacing(17)
         nav_scroll=QScrollArea();nav_scroll.setWidgetResizable(True);nav_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         inner=QWidget();inner.setStyleSheet('background:transparent;')
@@ -135,6 +115,8 @@ class MainWindow(QMainWindow):
         names=dict(self.NAV)
         for group,keys in self.GROUPS:
             keys=[k for k in keys if k!='users' or self.api.user['role']=='ADMIN']
+            if not self.lead:keys=[k for k in keys if k!='reports']
+            if self.api.user['role']=='KIEM_KE':keys=[k for k in keys if k not in ('in','out','transfer')]
             if not keys:continue
             section=QLabel(group);section.setObjectName('navgroup');nl.addWidget(section)
             for key in keys:
@@ -142,24 +124,25 @@ class MainWindow(QMainWindow):
                 btn.clicked.connect(lambda checked=False,k=key:self.show_page(k))
                 nl.addWidget(btn); self._buttons[key]=btn
         nl.addStretch();nav_scroll.setWidget(inner);side.addWidget(nav_scroll,1)
-        identity=QFrame();identity.setStyleSheet('QFrame{background:#1D3151;border-radius:11px;}QLabel{color:#E9F1FF;}')
+        identity=QFrame();identity.setStyleSheet('QFrame{background:#392d20;border-radius:11px;}QLabel{color:#fff1dd;}')
         il=QVBoxLayout(identity);il.setContentsMargins(12,11,12,11);il.setSpacing(3)
         userlabel=QLabel('●  '+self.api.user['full_name']);userlabel.setStyleSheet('font-size:12px;font-weight:800;')
-        role=QLabel('     '+self.api.user['role']);role.setStyleSheet('color:#9DB6DD;font-size:11px;')
+        role=QLabel('     '+self.api.user['role']);role.setStyleSheet('color:#fdb755;font-size:11px;')
         il.addWidget(userlabel);il.addWidget(role);side.addWidget(identity)
         main.addWidget(sidebar)
         right=QWidget();right_lay=QVBoxLayout(right);right_lay.setContentsMargins(0,0,0,0);right_lay.setSpacing(0)
         bar=QFrame();bar.setObjectName('topbar');bar_lay=QHBoxLayout(bar);bar_lay.setContentsMargins(32,13,32,13)
         section=QVBoxLayout();section.setSpacing(2)
-        self.breadcrumb=QLabel('KHO HÀNG  /  TỔNG QUAN');self.breadcrumb.setStyleSheet('color:#7C8DA5;font-size:10px;font-weight:800;')
-        self.bar_title=QLabel('Trung tâm điều hành');self.bar_title.setStyleSheet('color:#172B4D;font-size:17px;font-weight:800;')
+        self.breadcrumb=QLabel('KHO HÀNG  /  TỔNG QUAN');self.breadcrumb.setStyleSheet('color:#e9ac66;font-size:10px;font-weight:800;')
+        self.bar_title=QLabel('Trung tâm điều hành');self.bar_title.setStyleSheet('color:#ffeedd;font-size:17px;font-weight:800;')
         section.addWidget(self.breadcrumb);section.addWidget(self.bar_title);bar_lay.addLayout(section);bar_lay.addStretch()
-        date=QLabel(datetime.now().strftime('%d/%m/%Y'));date.setStyleSheet('color:#60718C;font-weight:650;')
+        date=QLabel(datetime.now().strftime('%d/%m/%Y'));date.setStyleSheet('color:#d8be99;font-weight:650;')
         bar_lay.addWidget(date);bar_lay.addSpacing(16)
         refresh=QPushButton('↻  Làm mới');refresh.setObjectName('topaction');refresh.clicked.connect(lambda:self.show_page(self.current_page));bar_lay.addWidget(refresh)
         right_lay.addWidget(bar)
         self.scroll=QScrollArea();self.scroll.setWidgetResizable(True)
         self.body=QWidget();self.body_layout=QVBoxLayout(self.body)
+        self.body_layout.setSizeConstraint(QVBoxLayout.SizeConstraint.SetMinimumSize)
         self.body_layout.setContentsMargins(31,29,31,38);self.body_layout.setSpacing(17)
         self.scroll.setWidget(self.body);right_lay.addWidget(self.scroll,1)
         main.addWidget(right,1);self.show_page('dashboard')
@@ -188,9 +171,9 @@ class MainWindow(QMainWindow):
     def surface(self,title,description=''):
         card=QFrame();card.setObjectName('surface');layout=QVBoxLayout(card)
         layout.setContentsMargins(22,20,22,22);layout.setSpacing(13)
-        head=QLabel(title);head.setStyleSheet('font-size:16px;font-weight:800;color:#172B4D;');layout.addWidget(head)
+        head=QLabel(title);head.setStyleSheet('font-size:16px;font-weight:800;color:#ffeedd;');layout.addWidget(head)
         if description:
-            sub=QLabel(description);sub.setStyleSheet('color:#8190A5;');layout.addWidget(sub)
+            sub=QLabel(description);sub.setStyleSheet('color:#d1b58d;');layout.addWidget(sub)
         return card,layout
     def combo(self,rows,key='name'):
         cb=QComboBox();cb.addItem('— Chọn —',None)
@@ -216,43 +199,44 @@ class MainWindow(QMainWindow):
             'packages':self.packages,'qr':self.qr,'stock':self.stock,'in':lambda:self.receipt('IN'),
             'out':lambda:self.receipt('OUT'),'transfer':self.transfer,'count':self.counts,
             'locations':self.locations,'reports':self.reports,'history':self.history,
-            'users':self.users,'settings':self.settings}[key]()
+            'tasks':self.tasks,'assistant':self.assistant,'users':self.users,'settings':self.settings}[key]()
             self.body_layout.addStretch();self.scroll.verticalScrollBar().setValue(0)
         except (ApiError,ValueError,KeyError,TypeError) as e:self.error(e)
     def dashboard(self):
         d=self.api.request('/api/dashboard')
+        board=self.api.request('/api/board')
         hero=QFrame();hero.setObjectName('hero');hero_layout=QHBoxLayout(hero)
         hero_layout.setContentsMargins(28,25,25,25)
         intro=QVBoxLayout();intro.setSpacing(9)
-        eyebrow=QLabel('✦  BẢNG ĐIỀU KHIỂN KHOQR');eyebrow.setStyleSheet('font-size:11px;color:#B9CEFF;font-weight:800;letter-spacing:1px;')
-        title=QLabel('Quản lý kho nhanh hơn, chính xác hơn');title.setWordWrap(True)
+        eyebrow=QLabel('✦  BẢNG ĐIỀU KHIỂN KHOQR');eyebrow.setStyleSheet('font-size:11px;color:#ffb547;font-weight:800;letter-spacing:1px;')
+        title=QLabel(('Kho demo  /  ' if board['demo'] else 'KhoQR  /  ')+str(len(board['alerts']))+' cảnh báo');title.setWordWrap(True)
         title.setStyleSheet('font-size:23px;font-weight:850;color:white;')
-        subtitle=QLabel('Theo dõi hàng hóa, in nhãn QR và kiểm soát mọi biến động trong một nơi.')
-        subtitle.setWordWrap(True);subtitle.setStyleSheet('font-size:12px;color:#CFDBFF;')
+        subtitle=QLabel(str(sum(t['state']!='DONE' for t in board['jobs']))+' việc đang mở   •   '+str(len(board['team']))+' tài khoản'+(f"   •   {board['value']:,} ₫" if self.lead else ''))
+        subtitle.setWordWrap(True);subtitle.setStyleSheet('font-size:12px;color:#eed4ae;')
         intro.addWidget(eyebrow);intro.addWidget(title);intro.addWidget(subtitle)
         hero_layout.addLayout(intro,1)
-        qr=QPushButton('▧  Tạo mã QR  →');qr.setStyleSheet('QPushButton{background:white;color:#2246AC;border:0;padding:13px 18px;}QPushButton:hover{background:#EAF0FF;}')
+        qr=QPushButton('▧  Tạo mã QR  →');qr.setObjectName('primary')
         qr.clicked.connect(lambda:self.show_page('qr'));hero_layout.addWidget(qr)
         self.body_layout.addWidget(hero)
-        labels=[('▤','Loại sản phẩm',d['product_count'],'#3E63E9','#EDF1FF'),
-                ('▣','Kiện hàng',d['package_count'],'#8B5CF6','#F3EEFF'),
-                ('↙','Lượt nhập tháng này',d['incoming_entries'],'#169F83','#E6FAF3'),
-                ('↗','Lượt xuất tháng này',d['outgoing_entries'],'#E2942D','#FFF4E5')]
+        labels=[('▤','Loại sản phẩm',d['product_count'],'#60bbff','#243337'),
+                ('▣','Kiện hàng',d['package_count'],'#ffa42e','#492d12'),
+                ('↙','Lượt nhập tháng này',d['incoming_entries'],'#25d3b3','#19392d'),
+                ('↗','Lượt xuất tháng này',d['outgoing_entries'],'#ffb139','#492d12')]
         grid=QGridLayout();grid.setSpacing(13)
         for i,(ico,label,value,color,bg) in enumerate(labels):
             card=QFrame();card.setObjectName('stat');lay=QVBoxLayout(card)
             lay.setContentsMargins(19,18,19,19);lay.setSpacing(10);card.setMinimumHeight(150)
-            top=QHBoxLayout();caption=QLabel(label);caption.setStyleSheet('color:#687994;font-weight:650;')
+            top=QHBoxLayout();caption=QLabel(label);caption.setStyleSheet('color:#dabc96;font-weight:650;')
             symbol=QLabel(ico);symbol.setAlignment(Qt.AlignmentFlag.AlignCenter)
             symbol.setFixedSize(37,37);symbol.setStyleSheet(f'background:{bg};color:{color};border-radius:10px;font-size:19px;font-weight:800;')
             top.addWidget(caption,1);top.addWidget(symbol);lay.addLayout(top)
-            n=QLabel(f'{value:,}');n.setStyleSheet('font-size:31px;font-weight:900;color:#192B4B;')
-            lay.addWidget(n);foot=QLabel('Dữ liệu thời gian thực');foot.setStyleSheet('font-size:11px;color:#91A0B2;');lay.addWidget(foot)
-            grid.addWidget(card,0,i)
+            n=QLabel(f'{value:,}');n.setStyleSheet('font-size:31px;font-weight:900;color:#fff1dd;')
+            lay.addWidget(n);foot=QLabel('Dữ liệu thời gian thực');foot.setStyleSheet('font-size:11px;color:#cfb593;');lay.addWidget(foot)
+            grid.addWidget(card,i//2,i%2)
         self.body_layout.addLayout(grid)
         summary,summary_lay=self.surface('Thống kê hoạt động','Biến động nhập và xuất trong 6 tháng gần đây')
-        legend=QLabel('●  Nhập kho      ●  Xuất kho')
-        legend.setStyleSheet('color:#506D95;font-size:12px;font-weight:650;');summary_lay.addWidget(legend)
+        legend=QLabel('<span style="color:#ff951f">● Nhập kho</span>　<span style="color:#ffdeac">● Xuất kho</span>')
+        legend.setStyleSheet('color:#f6dfbb;font-size:12px;font-weight:650;');summary_lay.addWidget(legend)
         chart=MiniChart(d['chart']);chart.setMinimumHeight(270);summary_lay.addWidget(chart)
         self.body_layout.addWidget(summary)
         low=d['low_stock'];alerts,alerts_lay=self.surface('⚠  Sản phẩm cần chú ý',f'{len(low)} sản phẩm đang ở mức tồn tối thiểu hoặc thấp hơn')
@@ -261,10 +245,10 @@ class MainWindow(QMainWindow):
                     [[x['sku'],x['name'],x['quantity'],x['min_stock']] for x in low]))
         else:
             ok=QLabel('✓  Chưa có sản phẩm nào cần cảnh báo tồn kho.')
-            ok.setStyleSheet('color:#178768;font-weight:650;padding:12px;');alerts_lay.addWidget(ok)
+            ok.setStyleSheet('color:#44e4a3;font-weight:650;padding:12px;');alerts_lay.addWidget(ok)
         self.body_layout.addWidget(alerts)
         byunit='   •   '.join(f'{unit}: {value}' for unit,value in d.get('stock_by_unit',{}).items()) or 'Chưa có dữ liệu'
-        unit=QLabel('Tồn kho theo đơn vị    '+byunit);unit.setStyleSheet('color:#63758F;font-size:12px;')
+        unit=QLabel('Tồn kho theo đơn vị    '+byunit);unit.setStyleSheet('color:#d5b088;font-size:12px;')
         self.body_layout.addWidget(unit)
         self.actionbar(('↻  Cập nhật tổng quan',lambda:self.show_page('dashboard')))
     def products(self):
@@ -273,7 +257,7 @@ class MainWindow(QMainWindow):
         rows=self.api.request('/api/products');t=table(['ID','Mã','Tên','Danh mục','ĐVT','Tồn','Tối thiểu','Giá (VND)','Trạng thái'],
           [[x['id'],x['sku'],x['name'],x['category'],x['unit'],x['quantity'],x['min_stock'],x['price_vnd'],'Sử dụng' if x['active'] else 'Ngừng'] for x in rows]);self.body_layout.addWidget(t)
         search.textChanged.connect(lambda txt:[t.setRowHidden(i,txt.lower() not in (x['sku']+' '+x['name']).lower()) for i,x in enumerate(rows)])
-        if self.api.user['role']!='ADMIN':return
+        if not self.lead:return
         def editor(original=None):
             d=QDialog(self);d.setWindowTitle('Sửa sản phẩm' if original else 'Thêm sản phẩm');form=QFormLayout(d);d.setMinimumWidth(440)
             sku=QLineEdit(original['sku'] if original else '');sku.setReadOnly(bool(original))
@@ -308,7 +292,7 @@ class MainWindow(QMainWindow):
         for title,path in [('Danh mục','categories'),('Đơn vị tính','units')]:
             self.body_layout.addWidget(QLabel(title));rows=self.api.request('/api/'+path)
             t=table(['ID','Tên'],[[x['id'],x['name']] for x in rows]);self.body_layout.addWidget(t)
-            if self.api.user['role']=='ADMIN':
+            if self.lead:
                 def add(path=path):
                     name,ok=QInputDialog.getText(self,'Thêm mới','Nhập tên:')
                     if ok and name.strip():self.api.request('/api/'+path,'POST',{'name':name.strip()});self.show_page('catalog')
@@ -325,7 +309,7 @@ class MainWindow(QMainWindow):
         self.heading('Quản lý kiện hàng','Mỗi kiện chứa một loại sản phẩm, có QR riêng')
         rows=self.api.request('/api/packages');t=table(['ID','Mã kiện','Mã SP','Tên sản phẩm','Số lượng','Vị trí ID'],
         [[p['id'],p['code'],p['sku'],p['product_name'],p['quantity'],p['location_id']] for p in rows]);self.body_layout.addWidget(t)
-        if self.api.user['role']!='ADMIN':return
+        if not self.lead:return
         def add():
             d=QDialog(self);d.setWindowTitle('Tạo kiện hàng');form=QFormLayout(d)
             code=QLineEdit();code.setPlaceholderText('K001');product=self.product_combo();desc=QLineEdit();
@@ -421,7 +405,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self,'KhoQR','Đã tạo phiếu '+result['code']);self.show_page('transfer')
         self.actionbar(('⇆ Xác nhận điều chuyển',lambda:self.call(send)))
     def counts(self):
-        self.heading('Kiểm kê kho','Kiểm đếm tại vị trí và chờ ADMIN duyệt chênh lệch')
+        self.heading('Kiểm kê kho','Kiểm đếm tại vị trí và chờ quản lý duyệt chênh lệch')
         loc=self.location_combo();self.body_layout.addWidget(loc)
         def start():
             if not loc.currentData():raise ApiError('Chọn vị trí kho')
@@ -441,10 +425,21 @@ class MainWindow(QMainWindow):
                 if ok:
                     self.api.request(f"/api/counts/{x['id']}/lines/{line['id']}",'PATCH',{'actual':num})
                     dlg.accept();self.show_page('count')
+            def cancel():
+                if QMessageBox.question(dlg,'Hủy phiếu','Hủy phiếu này và giữ nguyên tồn kho?') == QMessageBox.StandardButton.Yes:
+                    self.api.request(f"/api/counts/{x['id']}/cancel",'POST')
+                    dlg.accept()
+                    self.show_page('count')
             def approve():
+                if QMessageBox.question(dlg,'Duyệt phiếu','Xác nhận điều chỉnh tồn kho?') != QMessageBox.StandardButton.Yes:
+                    return
                 self.api.request('/api/counts/'+str(x['id'])+'/approve','POST');dlg.accept();self.show_page('count')
             buttons=QHBoxLayout();a=QPushButton('Nhập số thực tế');a.clicked.connect(lambda:self.call(set_count));a.setEnabled(data['status']=='OPEN');buttons.addWidget(a)
-            if self.api.user['role']=='ADMIN':
+            if self.lead:
+                if data['status']=='OPEN':
+                    cancel_btn=QPushButton('Hủy phiếu')
+                    cancel_btn.clicked.connect(lambda:self.call(cancel))
+                    buttons.addWidget(cancel_btn)
                 b=QPushButton('Duyệt và điều chỉnh');b.clicked.connect(lambda:self.call(approve));b.setEnabled(data['status']=='OPEN');buttons.addWidget(b)
             lay.addLayout(buttons);dlg.exec()
         self.actionbar(('☑ Xem / Cập nhật phiếu',lambda:self.call(detail)),('↻ Làm mới',lambda:self.show_page('count')))
@@ -452,7 +447,12 @@ class MainWindow(QMainWindow):
         self.heading('Quản lý vị trí kho','Cấu trúc: Khu vực → Kệ → Ô')
         rows=self.api.request('/api/locations');t=table(['ID','Khu vực','Kệ','Ô'],
             [[x['id'],x['zone'],x['shelf'],x['bin']] for x in rows]);self.body_layout.addWidget(t)
-        if self.api.user['role']!='ADMIN':return
+        def label():
+            x=self.selected(t,rows)
+            path,_=QFileDialog.getSaveFileName(self,'Tem QR vị trí',f"Vi-tri-{x['id']}.png")
+            if path:Path(path).write_bytes(self.api.request(f"/api/locations/{x['id']}/qr",raw=True))
+        self.actionbar(('Lưu QR vị trí',lambda:self.call(label)))
+        if not self.lead:return
         def add():
             d=QDialog(self);d.setWindowTitle('Thêm vị trí kho');form=QFormLayout(d)
             zone=QLineEdit();shelf=QLineEdit();bin=QLineEdit()
@@ -514,7 +514,7 @@ class MainWindow(QMainWindow):
 
         hint = QLabel('Bấm mũi tên trong ô ngày để mở lịch, chọn tháng và năm. Ngày hiển thị: dd/MM/yyyy.')
         hint.setWordWrap(True)
-        hint.setStyleSheet('color:#71829A;font-size:12px;')
+        hint.setStyleSheet('color:#cfbb9c;font-size:12px;')
         layout.addWidget(hint)
 
         shortcuts = QHBoxLayout()
@@ -585,28 +585,135 @@ class MainWindow(QMainWindow):
         self.body_layout.addWidget(QLabel('Lịch sử biến động kho'))
         self.body_layout.addWidget(table(['Thời gian','Nghiệp vụ','Mã SP','Biến động','Mã phiếu','Người thực hiện'],
              [[m['created_at'][:19],m['action'],m['sku'],m['delta'],m['reference'],m['user_id']] for m in records]))
-        if self.api.user['role']=='ADMIN':
+        if self.lead:
             logs=self.api.request('/api/audit');self.body_layout.addWidget(QLabel('Nhật ký thao tác'))
             self.body_layout.addWidget(table(['Thời gian','Tài khoản','Hành động','Chi tiết'],
               [[x['created_at'][:19],x['username'],x['action'],x['detail']] for x in logs]))
+    def tasks(self):
+        from PySide6.QtCore import QDateTime
+        import base64
+        board=self.api.request('/api/board')
+        names={p['id']:p['name'] for p in board['team']}
+        jobs=board['jobs']
+        self.heading('Điều phối công việc','Chọn nhiệm vụ để cập nhật, xem ảnh hoặc phê duyệt')
+        states={'NEW':'Chờ nhận','DOING':'Đang làm','REVIEW':'Chờ duyệt','DONE':'Đã duyệt'}
+        grid=table(['Việc','Phụ trách','Hạn','Ưu tiên','Trạng thái','Kết quả'],
+            [[j['title'],names[j['owner']],QDateTime.fromString(j['due'],Qt.DateFormat.ISODate).toLocalTime().toString('dd/MM HH:mm'),
+              j['priority'],states[j['state']]+(' • Trễ' if j['overdue'] else ''),j['note']] for j in jobs])
+        def advance():
+            j=self.selected(grid,jobs)
+            state={'NEW':'DOING','DOING':'REVIEW','REVIEW':'DONE'}.get(j['state'])
+            if not state:raise ApiError('Đã duyệt')
+            body={'state':state}
+            if state=='REVIEW':
+                note,ok=QInputDialog.getText(self,'Báo cáo','Kết quả')
+                if not ok:return
+                body['note']=note
+                path,_=QFileDialog.getOpenFileName(self,'Ảnh xác nhận (hủy để bỏ qua)','','Ảnh (*.jpg *.png)')
+                if path:
+                    if Path(path).stat().st_size>3000000:raise ApiError('Ảnh tối đa 3 MB')
+                    body['proof']=base64.b64encode(Path(path).read_bytes()).decode()
+            if QMessageBox.question(self,'Cập nhật',j['title']+' → '+states[state]+'?')==QMessageBox.StandardButton.Yes:
+                self.api.request('/api/tasks/'+str(j['id']),'PATCH',body)
+                self.show_page('tasks')
+        def proof():
+            j=self.selected(grid,jobs)
+            data=self.api.request(f"/api/tasks/{j['id']}/proof")
+            pic=QPixmap();pic.loadFromData(base64.b64decode(data['proof']))
+            popup=QDialog(self);box=QVBoxLayout(popup);label=QLabel()
+            label.setPixmap(pic.scaled(640,480,Qt.AspectRatioMode.KeepAspectRatio))
+            box.addWidget(label);popup.exec()
+        actions=[('Cập nhật / Duyệt',lambda:self.call(advance)),('Xem ảnh',lambda:self.call(proof))]
+        if self.lead:actions.insert(0,('＋ Giao việc',lambda:self.call(self.assign)))
+        self.actionbar(*actions)
+        self.body_layout.addWidget(grid)
+        self.body_layout.addWidget(table(['Nhân viên','Vai trò','Đã duyệt','Tổng việc','Số phiếu • 30 ngày'],
+            [[p['name'],p['role'],sum(j['owner']==p['id'] and j['state']=='DONE' for j in jobs),
+              sum(j['owner']==p['id'] for j in jobs),p['receipts30']] for p in board['team']]))
+        self.body_layout.addWidget(table(['Thông báo và cảnh báo'],[[s] for s in board['notices']+board['alerts']]))
+
+    def assign(self,draft=None):
+        from PySide6.QtCore import QDateTime
+        from PySide6.QtWidgets import QDateTimeEdit
+        draft=draft or {}
+        dialog=QDialog(self);dialog.setWindowTitle('Xác nhận giao việc')
+        form=QFormLayout(dialog)
+        title=QLineEdit(draft.get('title',''))
+        owner=self.combo([p for p in self.api.request('/api/board')['team'] if p['active']])
+        if draft:owner.setCurrentIndex(owner.findData(draft['owner']))
+        due=QDateTimeEdit(QDateTime.currentDateTime().addDays(1))
+        due.setCalendarPopup(True);due.setDisplayFormat('dd/MM/yyyy HH:mm')
+        if draft:due.setDateTime(QDateTime.fromString(draft['due'],Qt.DateFormat.ISODate).toLocalTime())
+        priority=QComboBox();priority.addItems(['Thường','Cao']);priority.setCurrentText(draft.get('priority','Thường'))
+        for label,widget in [('Công việc',title),('Người nhận',owner),('Thời hạn',due),('Ưu tiên',priority)]:form.addRow(label,widget)
+        save=QPushButton('Xác nhận giao việc');save.clicked.connect(dialog.accept);form.addRow(save)
+        if dialog.exec():
+            self.api.request('/api/tasks','POST',dict(title=title.text(),owner=owner.currentData(),
+                due=due.dateTime().toUTC().toString(Qt.DateFormat.ISODate),priority=priority.currentText()))
+            self.show_page('tasks')
+
+    def assistant(self):
+        from PySide6.QtWidgets import QTextEdit
+        self.heading('Trợ lý Gemini','Gửi câu hỏi và số liệu cho Google. Lưu lịch sử theo tài khoản. Tránh thông tin riêng tư.')
+        board=self.api.request('/api/board')
+        question=QLineEdit();question.setPlaceholderText('Sản phẩm nào nên nhập thêm trong tuần tới?')
+        answer=QTextEdit();answer.setReadOnly(True);answer.setMinimumHeight(140)
+        if not board['gemini']:answer.setPlaceholderText('Chưa có GEMINI_API_KEY. Dự báo bên dưới vẫn hoạt động.')
+        self.body_layout.addWidget(question);self.body_layout.addWidget(answer)
+        def ask():
+            from concurrent.futures import ThreadPoolExecutor
+            from PySide6.QtCore import QTimer
+            if not question.isEnabled():return
+            question.setEnabled(False);answer.setPlainText('Đang phân tích…')
+            pool=ThreadPoolExecutor(max_workers=1)
+            job=pool.submit(self.api.request,'/api/assistant','POST',{'question':question.text()})
+            pool.shutdown(wait=False)
+            timer=QTimer(answer)
+            def complete():
+                if not job.done():return
+                timer.stop();question.setEnabled(True)
+                try:result=job.result()
+                except ApiError as exc:answer.setPlainText(str(exc));return
+                answer.setPlainText(result['answer'])
+                if result.get('draft'):self.call(lambda:self.assign(result['draft']))
+            timer.timeout.connect(complete);timer.start(150)
+        def export(ext):
+            path,_=QFileDialog.getSaveFileName(self,'Báo cáo','KhoQR.'+ext)
+            if path:Path(path).write_bytes(self.api.request('/api/summary/'+ext,'POST',{'text':answer.toPlainText()},raw=True))
+        buttons=[('✦ Hỏi Gemini',lambda:self.call(ask))]
+        if self.lead:buttons.extend([('PDF',lambda:self.call(lambda:export('pdf'))),('Excel',lambda:self.call(lambda:export('xlsx')))])
+        self.actionbar(*buttons)
+        self.body_layout.addWidget(QLabel('Dự trù 7 ngày theo lượng xuất 30 ngày và mức tồn tối thiểu'))
+        self.body_layout.addWidget(table(['Mã','Tên','Tồn','Xuất 30 ngày','Còn (ngày)','Nên nhập'],
+            [[r['sku'],r['name'],r['qty'],r['out30'],r['days'],r['buy']] for r in board['forecast']]))
+
     def users(self):
-        self.heading('Quản lý tài khoản','Phân quyền ADMIN và NHAN_VIEN')
+        self.heading('Quản lý tài khoản','Hồ sơ, quyền truy cập và trạng thái đăng nhập')
         rows=self.api.request('/api/users');t=table(['ID','Tên đăng nhập','Họ tên','Vai trò','Trạng thái'],
           [[x['id'],x['username'],x['full_name'],x['role'],'Hoạt động' if x['active'] else 'Khóa'] for x in rows]);self.body_layout.addWidget(t)
-        def add():
-            d=QDialog(self);d.setWindowTitle('Tạo tài khoản');form=QFormLayout(d)
+        def add(original=None):
+            d=QDialog(self);d.setWindowTitle('Chỉnh sửa' if original else 'Tạo tài khoản');form=QFormLayout(d)
             name=QLineEdit();full=QLineEdit();password=QLineEdit();password.setEchoMode(QLineEdit.EchoMode.Password)
-            role=QComboBox();role.addItems(['NHAN_VIEN','ADMIN'])
+            role=QComboBox();role.addItems(['NHAN_VIEN','KIEM_KE','QUAN_LY','ADMIN'])
+            if original:
+                name.setText(original['username']);name.setReadOnly(True)
+                full.setText(original['full_name']);role.setCurrentText(original['role'])
+                password.setPlaceholderText('Bỏ trống để giữ nguyên')
             for label,widget in [('Tên đăng nhập',name),('Họ tên',full),('Mật khẩu >=8 ký tự',password),('Vai trò',role)]:form.addRow(label,widget)
-            b=QPushButton('Tạo');form.addRow(b)
+            b=QPushButton('Lưu' if original else 'Tạo');form.addRow(b)
             def save():
+                if original:
+                    self.api.request('/api/users/'+str(original['id']),'PATCH',dict(full_name=full.text(),role=role.currentText(),password=password.text() or None))
+                    d.accept();return
                 self.api.request('/api/users','POST',{'username':name.text(),'full_name':full.text(),
                    'password':password.text(),'role':role.currentText()});d.accept()
             b.clicked.connect(lambda:self.call(save))
             if d.exec():self.show_page('users')
         def toggle():
-            x=self.selected(t,rows);self.api.request('/api/users/'+str(x['id'])+'/toggle','PATCH');self.show_page('users')
-        self.actionbar(('＋ Tạo tài khoản',lambda:self.call(add)),('⇄ Khóa/Mở khóa',lambda:self.call(toggle)))
+            x=self.selected(t,rows)
+            if QMessageBox.question(self,'Xác nhận','Đổi trạng thái '+x['username']+'?')!=QMessageBox.StandardButton.Yes:return
+            self.api.request('/api/users/'+str(x['id'])+'/toggle','PATCH');self.show_page('users')
+        self.actionbar(('＋ Tạo tài khoản',lambda:self.call(add)),('Sửa / Đổi mật khẩu',lambda:self.call(lambda:add(self.selected(t,rows)))),('⇄ Khóa/Mở khóa',lambda:self.call(toggle)))
     def settings(self):
         self.heading('Cài đặt và sao lưu','SQLite lưu cục bộ trên máy chạy FastAPI')
         self.body_layout.addWidget(QLabel('API: '+self.api.base))

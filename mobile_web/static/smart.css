@@ -1,0 +1,318 @@
+:root {
+  --primary: #007763;
+  --ink: #123b37;
+  --muted: #526c69;
+  --line: #dae6e1;
+  background: #edf3ef;
+  color: var(--ink);
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+.shell {
+  max-width: 1240px;
+  background: #f4f7f4;
+  box-shadow: none;
+}
+.header {
+  background: #103c36;
+  padding: 18px 4%;
+}
+.mark,
+.login-logo,
+.primary,
+button.primary,
+.tabs button.selected {
+  background: #007763;
+  color: white;
+  box-shadow: none;
+}
+.mark {
+  background: #cefc81;
+  color: #103c36;
+}
+.highlight-dot,
+.eyebrow,
+.hub small {
+  color: #007763;
+}
+.workspace {
+  padding: 0 4% 52px;
+}
+.tabs {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  position: sticky;
+  top: 0;
+  bottom: auto;
+  border-radius: 14px;
+}
+.tabs button {
+  color: #435d58;
+}
+.hub {
+  margin: 24px auto;
+  overflow-wrap: anywhere;
+}
+.hub h2 {
+  font-size: 20px;
+  letter-spacing: -0.5px;
+  margin: 6px 0 18px;
+}
+.hub p,
+.hub small {
+  font-size: 13px;
+  line-height: 1.6;
+}
+.hub p {
+  color: #526c69;
+}
+.hub button,
+.hub input,
+.hub select {
+  font: inherit;
+  border: 1px solid #cadbd4;
+  border-radius: 10px;
+  padding: 11px;
+  background: white;
+  color: #11483f;
+  max-width: 100%;
+}
+.hub button {
+  font-size: 14px;
+  font-weight: 650;
+  margin: 4px 4px 4px 0;
+  cursor: pointer;
+}
+.hub button.primary,
+.hub button:hover,
+button.primary:hover {
+  background: #006450;
+  color: white;
+}
+.hub button:disabled {
+  opacity: 0.55;
+}
+.sheet,
+.metric {
+  background: white;
+  border: 1px solid #dce7e1;
+  border-radius: 19px;
+  padding: clamp(15px, 2vw, 26px);
+  min-width: 0;
+}
+.metrics,
+.split,
+.pair {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 16px 0;
+}
+.split {
+  grid-template-columns: 1.55fr 1fr;
+}
+.pair {
+  grid-template-columns: 1fr 1fr;
+}
+.metric b {
+  display: block;
+  font-size: clamp(22px, 3vw, 34px);
+  letter-spacing: -1px;
+  margin: 8px 0;
+}
+.metric:first-child,
+.login-art {
+  background: #103c36;
+  color: white;
+  position: relative;
+  overflow: hidden;
+}
+.metric:first-child small,
+.metric:first-child b {
+  color: #d2ff8f;
+}
+.metric:first-child:after {
+  content: "";
+  position: absolute;
+  right: -35px;
+  bottom: -40px;
+  width: 115px;
+  height: 115px;
+  border: 1px solid #b4e98655;
+  transform: rotate(32deg);
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 12px #b4e9861a,
+    0 0 0 24px #b4e98611;
+}
+.plot {
+  display: flex;
+  align-items: end;
+  height: 185px;
+  gap: 6%;
+  background: repeating-linear-gradient(
+    0deg,
+    #e1eae5 0 1px,
+    transparent 1px 43px
+  );
+  padding: 0 3%;
+}
+.month {
+  display: flex;
+  height: 100%;
+  flex: 1;
+  align-items: end;
+  gap: 3px;
+  position: relative;
+}
+.month i {
+  background: #098574;
+  flex: 1;
+  border-radius: 5px 5px 0 0;
+}
+.month i + i {
+  background: #edaa4c;
+}
+.month span {
+  position: absolute;
+  top: 100%;
+  font-size: 11px;
+  padding-top: 6px;
+}
+.feed {
+  max-height: 245px;
+  overflow: auto;
+}
+.line {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.hub pre {
+  white-space: pre-wrap;
+  font: inherit;
+  line-height: 1.7;
+}
+.hub form {
+  display: grid;
+  gap: 10px;
+}
+.hub label {
+  display: grid;
+  gap: 6px;
+}
+.hub input,
+.hub select {
+  width: 100%;
+  min-width: 0;
+}
+.hub summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 8px 0;
+}
+.hub img {
+  max-width: 100%;
+  max-height: 360px;
+}
+#panel-ai {
+  max-width: 780px;
+}
+.login-box {
+  max-width: 970px;
+}
+.login-art {
+  padding: 58px 30px;
+  border-radius: 24px;
+  text-align: left;
+  background:
+    radial-gradient(ellipse at 100% 110%, #2d8368, transparent 62%), #103c36;
+}
+.login-art h1,
+.login-art p {
+  color: white;
+}
+.login-art .login-pill {
+  background: #d2ff8f;
+  color: #143c34;
+}
+@media (min-width: 760px) {
+  .login-box:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 22px;
+    padding-top: 10vh;
+  }
+  .login-form-card {
+    margin: 0;
+  }
+  .login-bottom {
+    grid-column: span 2;
+  }
+}
+@media (max-width: 760px) {
+  .split,
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .tabs {
+    display: flex;
+    overflow-x: auto;
+    justify-content: start;
+    position: sticky;
+  }
+  .tabs button {
+    min-width: 76px;
+    flex: 1;
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+  .tabs .tab-icon {
+    display: block;
+  }
+  .login-art {
+    padding: 22px;
+  }
+  .metric {
+    padding: 14px;
+  }
+  .hub {
+    margin: 14px 0;
+  }
+  .top-intro p {
+    display: none;
+  }
+}
+.hub form,
+.hub label,
+.hub input {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 760px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .tabs button {
+    min-width: 0;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+  .tabs button .tab-icon {
+    display: none;
+  }
+  .tabs button:last-child {
+    grid-column: span 2;
+    background: #e3f4db;
+    color: #15443e;
+  }
+  .tabs button:last-child.selected {
+    background: #007763;
+    color: white;
+  }
+}

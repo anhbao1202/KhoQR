@@ -1,5 +1,7 @@
 # KhoQR – Quản lý kho bằng mã QR (Desktop + Mobile Web)
 
+**[KhoQR Smart · Mở bản demo, phân quyền và cấu hình Gemini](SMART.md)**
+
 **Bộ dự án Python 3.11+** gồm FastAPI, SQLite, Desktop PySide6, Mobile Web, QR sản phẩm/kiện, nhập – xuất – điều chuyển, kiểm kê, Dashboard, xuất Excel/PDF, phân quyền và sao lưu.
 
 > Đây là **mã nguồn phục vụ đồ án**, không phải sản phẩm thương mại đã kiểm thử trên mọi thiết bị. Cần cấu hình HTTPS và quyền camera trên iPhone trước khi demo thực tế. Không đưa server thử nghiệm trực tiếp ra Internet bằng cách mở cổng router khi chưa cấu hình bảo mật.
@@ -88,6 +90,8 @@ Tất cả API nghiệp vụ (trừ `/api/health` và login) yêu cầu `Authori
 ## 6. Phân quyền
 
 - **ADMIN:** quản trị sản phẩm, danh mục, vị trí, QR, nhân viên, kiểm kê duyệt, sao lưu, báo cáo.
+- **QUAN_LY:** quản lý hàng hóa, giao việc, duyệt, xem nhật ký và báo cáo.
+- **KIEM_KE:** tra cứu, quét QR, ghi nhận kiểm kê và cập nhật việc được giao.
 - **NHAN_VIEN:** tra cứu, nhập kho, xuất kho, điều chuyển, ghi nhận kiểm kê. Không được duyệt kiểm kê hoặc sửa danh mục/sản phẩm.
 - Kiểm soát quyền tại FastAPI, không chỉ ẩn nút trên giao diện.
 
