@@ -8,7 +8,28 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
 from backend.database import get_db
-from backend.models import User
+from backend.models import User,OperatorSession
+from backend.schemas import Permission
+from typing import get_args
+
+ALL_PERMISSIONS = get_args(Permission)
+
+def permissions_for(user):
+    # Missing staff policies grant lookup only.
+    if user.role == 'ADMIN':
+        return list(ALL_PERMISSIONS)
+    if user.role != 'NHAN_VIEN':
+        return []
+    if user.access is None:
+        return []
+    return [key for key in ALL_PERMISSIONS if key in user.access.permissions]
+
+def require_permission(key):
+    def check(user: User = Depends(current_user)):
+        if key not in permissions_for(user):
+            raise HTTPException(403, 'Bạn chưa được cấp quyền thực hiện thao tác này')
+        return user
+    return check
 
 # PBKDF2-SHA256 uses the standard library; no separate native cryptography wheel.
 ITERATIONS=600_000
@@ -46,8 +67,8 @@ def _get_secret():
 JWT_SECRET=_get_secret()
 security=HTTPBearer(auto_error=False)
 
-def make_token(user):
-    return jwt.encode({'sub':str(user.id),'exp':datetime.now(timezone.utc)+timedelta(hours=12)},JWT_SECRET,algorithm='HS256')
+def make_token(user,sid=None):
+    return jwt.encode({'sub':str(user.id),'sid':sid,'exp':datetime.now(timezone.utc)+timedelta(hours=12)},JWT_SECRET,algorithm='HS256')
 
 def current_user(credentials:HTTPAuthorizationCredentials=Depends(security),db:Session=Depends(get_db)):
     if not credentials: raise HTTPException(401,'Vui lòng đăng nhập')
@@ -57,6 +78,15 @@ def current_user(credentials:HTTPAuthorizationCredentials=Depends(security),db:S
     except (jwt.PyJWTError,KeyError,ValueError,TypeError):
         raise HTTPException(401,'Phiên đăng nhập không hợp lệ hoặc đã hết hạn')
     if not user or not user.active: raise HTTPException(401,'Tài khoản không hoạt động')
+    if 'sid' not in data:raise HTTPException(401,'Vui lòng đăng nhập lại sau nâng cấp')
+    if data.get('sid'):
+        session=db.get(OperatorSession,data['sid'])
+        if not session or session.revoked or session.user_id!=user.id:
+            raise HTTPException(401,'Phiên đã bị thu hồi')
+        user.session_id=session.id
+        if datetime.now(timezone.utc).replace(tzinfo=None)-session.seen>timedelta(minutes=5):
+            session.seen=datetime.now(timezone.utc)
+            db.commit()
     return user
 
 def admin_only(user:User=Depends(current_user)):

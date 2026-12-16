@@ -1,0 +1,84 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vận hành KhoQR</title>
+<style>
+*{box-sizing:border-box}body{background:#eef4fa;color:#142e4b;font:15px/1.5 "Segoe UI",sans-serif;margin:0}header{background:linear-gradient(115deg,#102744,#126263);color:white;padding:18px;border-radius:14px}h2,h3,p{margin:0 0 8px}nav,footer{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}button,input,select{font:inherit;color:inherit;border:1px solid #c9d8e9;border-radius:10px;padding:10px;background:white;max-width:100%}input,select{display:block;width:100%;min-width:0;margin:4px 0 12px}button{cursor:pointer;font-weight:600;box-shadow:0 2px 0 #b5cada;margin:2px}button:hover{border-color:#2981cc}button.on,form button{background:linear-gradient(#ffd279,#fb9c21);border-color:#ea9d32;box-shadow:0 3px 0 #994910}button:disabled{opacity:.55}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;align-items:start}article{background:white;border:1px solid #d4e1ed;border-radius:14px;padding:16px;box-shadow:0 4px 10px #16395f0a;min-width:0;overflow-wrap:anywhere}section{border-top:1px solid #dde6f1;padding:12px 0}small,label{color:#46627e;font-weight:600}strong{color:#086f63}img{max-width:100%;display:block;margin:auto}progress{width:100%;accent-color:#09816b}#msg:not(:empty){position:sticky;top:0;background:#fff4ce;color:#67380b;padding:12px;z-index:1;border-radius:10px;margin-bottom:10px}#refresh{float:right;color:#173651}summary{cursor:pointer}body{padding:8px}
+</style>
+<header><button id="refresh">Làm mới</button><h2>Vận hành kho</h2><span id="who">Đang kết nối…</span></header><nav></nav><div role="status" id="msg"></div><main></main>
+<script>
+const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+let token,me,admin,tab='Công việc',seq=0,busy=false
+async function api(path,body,method='POST'){
+ const file=body instanceof FormData,r=await fetch('/api/'+path,{method:body===undefined?'GET':method,headers:{Authorization:'Bearer '+token,...(file?{}:{'Content-Type':'application/json'})},body:file?body:JSON.stringify(body)})
+ if(r.ok&&path.startsWith('qrs/'))return URL.createObjectURL(await r.blob())
+ const x=await r.json()
+ if(!r.ok)throw Error(typeof x.detail==='string'?x.detail:'Kiểm tra lại các trường đã nhập.')
+ return x
+}
+const msg=t=>$('#msg').textContent=t,card=(t,s)=>'<article><h3>'+t+'</h3>'+s+'</article>',list=(a,f)=>a.map(x=>'<section>'+f(x)+'</section>').join('')||'Chưa có dữ liệu.',btn=(path,name)=>'<button data-path="'+path+'">'+name+'</button>',form=(url,fields,title='Lưu',method='POST')=>'<form data-url="'+url+'" data-method="'+method+'">'+fields+'<button>'+title+'</button></form>',field=(name,label,type='text',req=true)=>'<label>'+label+'<input name="'+name+'" type="'+type+'" '+(req?'required':'')+(type==='number'?' min="0.001" step="any"':'')+'></label>',sel=(name,title,arr,optional=false)=>'<label>'+title+'<select name="'+name+'" '+(optional?'':'required')+'><option value="">Chọn…</option>'+arr.map(([k,v])=>'<option value="'+esc(k)+'">'+esc(v)+'</option>').join('')+'</select></label>',num=(k,t)=>field(k,t,'number'),reason=field('reason','Lý do')
+async function boot(t){
+ token=t
+ try{me=await api('auth/me');admin=me.role==='ADMIN';$('#who').textContent=me.full_name+' · '+me.username
+ $('nav').innerHTML=['Công việc','Kho','Vị trí','Lô hàng',...(admin?['Giao việc','Điều chỉnh','Nhập Excel','Đánh giá']:[]),'Cá nhân'].map(x=>'<button>'+x+'</button>').join('')
+ await show(tab)}catch(e){msg(e.message)}
+}
+async function show(name){
+ tab=name;const n=++seq;msg('');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.textContent===name))
+ $('main').textContent='Đang tải…'
+ try{
+ let html=''
+ if(name==='Công việc'){
+ const [w,a]=await Promise.all([api('work'),api('notices')])
+ const stages={REVERSED:'Đã đảo phiếu',OPEN:'Mới',ACTIVE:'Đang làm',REVIEW:'Chờ duyệt',DONE:'Hoàn tất',CANCELLED:'Đã hủy'}
+ html=card('Nhiệm vụ và đơn hàng',list(w,x=>{
+ const b=(s,t)=>btn('work/'+x.id+'/'+s,t)
+ return '<strong>'+stages[x.status]+' · #'+x.id+'</strong><h3>'+esc(x.title)+'</h3><p>'+esc([x.owner,{IN:'Nhập',OUT:'Xuất'}[x.kind],x.partner,x.product,x.quantity,x.location,x.code].filter(Boolean).join(' · '))+'</p>'+
+ (x.mine&&x.status==='OPEN'?b('start','Nhận việc'):'')+(x.mine&&x.status==='ACTIVE'?b('submit','Gửi duyệt'):'')+(admin&&x.status==='REVIEW'?b('approve',x.kind==='TASK'?'Duyệt':'Duyệt và ghi tồn')+b('return','Làm lại'):'')+(admin&&!['REVERSED','DONE','CANCELLED'].includes(x.status)?b('cancel','Hủy'):'')
+ }))+card('Thông báo',btn('notices/read','Đánh dấu đã đọc')+list(a,x=>(x.seen?'':'🟢 ')+esc(x.message)+'<br><small>'+esc(x.time)+'</small>'))
+ }else if(name==='Cá nhân'){
+ const a=await api('sessions')
+ html=card('Hồ sơ',(me.avatar?'<img width="80" src="'+esc(me.avatar)+'">':'')+form('profile',field('full_name','Họ tên'),'Cập nhật','PUT')+form('avatar',field('image','Ảnh đại diện','file'),'Tải ảnh'))+card('Đổi mật khẩu',form('auth/password',field('current','Mật khẩu hiện tại','password')+field('password','Mật khẩu mới · ít nhất 8 ký tự','password'),'Đổi mật khẩu'))+card('Thiết bị và lần hoạt động cuối',btn('sessions/others','Đăng xuất thiết bị khác')+list(a,x=>'<strong>'+(x.current?'Hiện tại':x.closed?'Đã đóng':'Đang mở')+'</strong> · '+esc(x.seen)+'<p>'+esc(x.device)+'</p>'))
+ }else if(name==='Đánh giá')html=card('Phản hồi trợ lý',list(await api('feedback'),x=>esc(x.question)+' · '+x.n+' '+(x.helpful?'hữu ích':'chưa đúng')))
+ else if(name==='Nhập Excel')html=card('Nhập sản phẩm','<p>XLSX · SKU, Tên, Danh mục, ĐVT, Tồn tối thiểu, Đơn giá. Dùng danh mục và đơn vị đã có.</p>'+form('import-products',field('file','Tệp dữ liệu','file'),'Kiểm tra tệp'))
+ else if(name==='Lô hàng'){
+ const a=await api('tracking')
+ html=card('Theo dõi kiện',list(a,x=>esc([x.code,x.lot,x.serial,x.expiry].filter(Boolean).join(' · '))))+(admin?card('Cập nhật thông tin kiện',form('tracking/',sel('id','Kiện',(await api('packages')).map(x=>[x.id,x.code]))+field('lot','Mã lô','text',false)+field('serial','Serial / IMEI','text',false)+field('expiry','Hạn sử dụng','date',false),'Thay thông tin','PUT')):'')
+ }else{
+ const loc=(k)=>sel(k,'Ô kho',l.map(x=>[x.id,x.site+' · '+x.label])),prod=k=>sel(k,'Sản phẩm',p.map(x=>[x.id,x.sku+' · '+x.name]))
+ const [l,p]=await Promise.all([api('locations'),admin?api('products'):[]])
+ if(name==='Kho'){
+ const stock=await api('stocks')
+ html=Array.from(new Set(l.map(x=>x.site)),site=>{
+  const bins=l.filter(x=>x.site===site),ids=new Set(bins.map(x=>x.id)),rows=stock.filter(x=>ids.has(x.location_id))
+  return card(esc(site),'<strong>'+bins.length+' ô · '+(bins.length-new Set(rows.map(x=>x.location_id)).size)+' trống · '+new Set(rows.map(x=>x.product_id)).size+' mã hàng</strong>'+list([...new Set(bins.map(x=>x.zone))],z=>esc(z)+' · '+bins.filter(x=>x.zone===z).length+' ô'))
+ }).join('')+(admin?card('Phân khu theo kho','<p>Toàn bộ ô cùng khu sẽ thuộc kho được chọn. Các kho dùng chung quyền truy cập.</p>'+form('sites',sel('zone','Khu',[...new Set(l.map(x=>x.zone))].map(z=>[z,z]))+field('site','Tên kho'),'Gán khu','PUT')):'')
+ }else if(name==='Vị trí'){
+ const a=await api('space')
+ html=card('Tem vị trí',form('qr',loc('id'),'Hiện QR')+'<div id="qr"></div>')+card('Sức chứa đã thiết lập',list(a,x=>'<b>'+esc(x.label)+'</b><p>'+esc(x.sku)+' · '+x.used+' / '+x.limit+' '+esc(x.unit)+' · '+esc(x.dimensions)+'</p><progress value="'+x.used+'" max="'+x.limit+'"></progress>'+(admin?btn('space/'+x.id,'Bỏ giới hạn'):'')))+(admin?card('Giới hạn theo một mã hàng',form('space/',loc('id')+prod('product_id')+num('maximum','Số lượng tối đa')+field('dimensions','Kích thước ô','text',false)+field('kg','Tải trọng (kg)','number',false)+field('unit_kg','Khối lượng mỗi đơn vị (kg)','number',false),'Thay giới hạn','PUT')):'')
+ }else if(name==='Giao việc'){
+ const [u,a]=await Promise.all([api('users'),api('partners')])
+ const who=field('title','Nội dung')+sel('owner','Người nhận',u.filter(x=>x.active).map(x=>[x.id,x.full_name]))
+ html=card('Nhiệm vụ',form('work',who,'Giao việc'))+card('Đơn hàng rời',form('work',who+sel('kind','Loại đơn',[['IN','Mua hàng'],['OUT','Bán hàng']])+sel('partner','Đối tác',a.map(x=>[x.id,(x.kind==='supplier'?'NCC · ':'KH · ')+x.name]))+prod('product')+loc('location')+num('quantity','Số lượng'),'Giao đơn'))+card('Đối tác',form('partners',sel('kind','Loại',[['supplier','Nhà cung cấp'],['customer','Khách hàng']])+field('name','Tên')+field('contact','Liên hệ','text',false),'Thêm đối tác')+list(a,x=>esc(x.name+' · '+x.contact)))
+ }else html=card('Điều chỉnh tồn',form('adjustments',sel('kind','Nghiệp vụ',[['DAMAGE','Hàng hỏng'],['CUSTOMER_RETURN','Khách trả'],['SUPPLIER_RETURN','Trả nhà cung cấp'],['ADD','Điều chỉnh tăng'],['REMOVE','Điều chỉnh giảm']])+prod('product_id')+loc('location_id')+sel('package_id','Kiện (bỏ qua với hàng rời)',(await api('packages')).map(x=>[x.id,x.code]),true)+num('quantity','Số lượng')+reason,'Ghi phiếu'))+card('Đảo phiếu gần đây',form('receipts/',sel('id','Phiếu gốc',(await api('receipts')).map(x=>[x.id,x.code]))+reason,'Tạo phiếu ngược'))
+ }
+ if(n===seq)$('main').innerHTML=html
+ }catch(e){if(n===seq){$('main').textContent='';msg(e.message)}}
+}
+async function run(fn){if(busy)return;busy=true;try{await fn()}catch(e){msg(e.message)}finally{busy=false}}
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b||busy)return
+ if(b.closest('nav')||b.id==='refresh')return show(b.id==='refresh'?tab:b.textContent)
+ const path=b.dataset.path
+ if(path&&confirm(b.textContent+'?'))run(async()=>{await api(path,{},path.startsWith('space/')?'DELETE':'POST');await show(tab);msg('Đã cập nhật.')})
+}
+document.onsubmit=e=>{
+ e.preventDefault();const f=e.target
+ run(async()=>{
+ let path=f.dataset.url,fd=new FormData(f),body=Object.fromEntries([...fd].filter(([k,v])=>v!==''))
+ if(path==='qr'){const url=await api('qrs/location/'+body.id+'.png');$('#qr').innerHTML='<img width="240" src="'+url+'"><center>'+esc(f.querySelector('select').selectedOptions[0].textContent)+'</center><a download="KhoQR-'+Number(body.id)+'.png" href="'+url+'">Lưu tem PNG</a>';return}
+ if(body.id){path+=body.id+(path==='receipts/'?'/reverse':'');delete body.id}
+ if(path==='import-products'){const x=await api(path,fd);if(!confirm(x.count+' sản phẩm. Xem mẫu\n'+x.preview.join('\n')+'\nXác nhận nhập?'))return;path+='?confirm=true'}
+ if(path==='adjustments'){if(!confirm('Ghi thay đổi tồn kho?'))return;body.request_id=f.dataset.key ||= Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')}
+ if(path.startsWith('receipts/')&&!confirm('Tạo phiếu đảo và cập nhật tồn?'))return
+ await api(path,body.file||body.image?fd:body,f.dataset.method);await show(tab);msg('Đã lưu thành công.')
+ })
+}
+</script></html>

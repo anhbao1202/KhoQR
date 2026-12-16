@@ -6,6 +6,7 @@ __pycache__/
 /data/*.db
 /data/*.db-*
 /data/.jwt_secret
+/data/demo/
 /storage/backups/*
 /storage/exports/*
 /storage/product_images/*

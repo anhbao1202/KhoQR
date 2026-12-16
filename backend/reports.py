@@ -12,7 +12,7 @@ from backend.qr_utils import get_font
 def spreadsheet(title,headers,rows):
     wb=Workbook();ws=wb.active;ws.title='Bao cao'
     ws.merge_cells(start_row=1,start_column=1,end_row=1,end_column=len(headers))
-    head=ws.cell(1,1,title);head.font=Font(size=16,bold=True,color='FFFFFF')
+    head=ws.cell(1,1,title+'   |   KhoQR');head.font=Font(size=16,bold=True,color='FFFFFF')
     head.fill=PatternFill('solid',fgColor='173E6C');head.alignment=Alignment(horizontal='center')
     ws.row_dimensions[1].height=32
     ws.merge_cells(start_row=2,start_column=1,end_row=2,end_column=len(headers))
@@ -46,4 +46,4 @@ def printable_pdf(title,headers,rows):
        ('TEXTCOLOR',(0,0),(-1,0),colors.whitesmoke),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.white,colors.HexColor('#F1F7FD')]),
        ('GRID',(0,0),(-1,-1),.25,colors.HexColor('#D3DFE9')),('VALIGN',(0,0),(-1,-1),'TOP'),
        ('LEFTPADDING',(0,0),(-1,-1),5),('RIGHTPADDING',(0,0),(-1,-1),5)]))
-    doc.build([Paragraph(html.escape(title),title_style),Spacer(1,8),table]);return out.getvalue()
+    doc.build([Paragraph('KhoQR   |   '+html.escape(title),title_style),Spacer(1,8),table]);return out.getvalue()

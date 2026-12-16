@@ -149,3 +149,8 @@ mobile_web/
 
 - `DATABASE_DESIGN.md`: 16 bảng, ràng buộc và ERD logic.
 - `DEMO_GUIDE.md`: quy trình demo và câu trả lời khi bảo vệ.
+
+
+## Vận hành kho
+
+Xem [hướng dẫn cập nhật, giao việc, quét QR và sao lưu](VAN_HANH_KHO.md).

@@ -20,7 +20,7 @@ class ApiClient:
             else:payload=json.dumps(data,ensure_ascii=False).encode('utf-8');h['Content-Type']='application/json'
         request=urllib.request.Request(self.base+path,data=payload,headers=h,method=method)
         try:
-            with urllib.request.urlopen(request,timeout=20) as response:
+            with urllib.request.urlopen(request,timeout=120 if path=="/api/assistant" else 20) as response:
                 result=response.read()
                 if raw:return result
                 return json.loads(result.decode('utf-8')) if result else {}

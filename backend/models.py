@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
-from sqlalchemy import (Column, Integer, String, ForeignKey, DateTime, Boolean,
-                        CheckConstraint, Index, UniqueConstraint, Text)
+from sqlalchemy import (Float, Date, Column, Integer, String, ForeignKey, DateTime, Boolean,
+                        CheckConstraint, Index, UniqueConstraint, Text, JSON)
 from sqlalchemy.orm import relationship
 from backend.database import Base
 
@@ -16,6 +16,22 @@ class User(Base):
     role=Column(String(20), nullable=False, default='NHAN_VIEN')
     active=Column(Boolean, default=True, nullable=False)
     created_at=Column(DateTime(timezone=True), default=now, nullable=False)
+
+    access=relationship('StaffAccess', uselist=False, cascade='all, delete-orphan')
+
+    assignment=relationship('StaffJob',uselist=False,cascade='all, delete-orphan')
+
+
+class StaffJob(Base):
+    __tablename__='staff_jobs'
+    user_id=Column(Integer,ForeignKey('users.id',ondelete='CASCADE'),primary_key=True)
+    job=Column(String(20),nullable=False)
+
+
+class StaffAccess(Base):
+    __tablename__='staff_access'
+    user_id=Column(Integer, ForeignKey('users.id',ondelete='CASCADE'),primary_key=True)
+    permissions=Column(JSON,nullable=False)
 
 class Category(Base):
     __tablename__='categories'
@@ -159,3 +175,95 @@ class AuditLog(Base):
     action=Column(String(70),nullable=False)
     detail=Column(String(800),default='')
     created_at=Column(DateTime(timezone=True),default=now,nullable=False)
+
+
+# Additive extensions. Old receipts, QR codes and account keys stay unchanged.
+class Submission(Base):
+    __tablename__='submissions'
+    key=Column(String(160),primary_key=True)
+    digest=Column(String(64),nullable=False)
+    result=Column(JSON)
+    created_at=Column(DateTime,default=now)
+
+class OperatorSession(Base):
+    __tablename__='operator_sessions'
+    id=Column(String(64),primary_key=True)
+    user_id=Column(Integer,ForeignKey('users.id'),index=True)
+    created_at=Column(DateTime,default=now)
+    seen=Column(DateTime,default=now)
+    revoked=Column(Boolean,default=False)
+    device=Column(String(120))
+
+class Avatar(Base):
+    __tablename__='avatars'
+    user_id=Column(Integer,ForeignKey('users.id'),primary_key=True)
+    file=Column(String(100))
+
+class Capacity(Base):
+    __tablename__='capacity'
+    location_id=Column(Integer,ForeignKey('locations.id',ondelete='CASCADE'),primary_key=True)
+    product_id=Column(Integer,ForeignKey('products.id'),nullable=False)
+    maximum=Column(Integer,nullable=False)
+    dimensions=Column(String(100))
+    kg=Column(Float)
+    unit_kg=Column(Float)
+
+class Partner(Base):
+    __tablename__='partners'
+    id=Column(Integer,primary_key=True)
+    name=Column(String(150),nullable=False)
+    kind=Column(String(20),nullable=False)
+    contact=Column(String(200))
+    __table_args__=(UniqueConstraint('kind','name'),)
+
+class Work(Base):
+    __tablename__='work_items'
+    id=Column(Integer,primary_key=True)
+    kind=Column(String(16),nullable=False)
+    title=Column(String(200),nullable=False)
+    owner=Column(Integer,ForeignKey('users.id'),index=True)
+    creator=Column(Integer,ForeignKey('users.id'))
+    partner=Column(Integer,ForeignKey('partners.id'))
+    product=Column(Integer,ForeignKey('products.id'))
+    location=Column(Integer,ForeignKey('locations.id'))
+    quantity=Column(Integer)
+    status=Column(String(20),default='OPEN')
+    reference=Column(String(80))
+    created_at=Column(DateTime,default=now)
+
+class Notice(Base):
+    __tablename__='notices'
+    id=Column(Integer,primary_key=True)
+    owner=Column(Integer,ForeignKey('users.id'),index=True)
+    message=Column(String(400))
+    seen=Column(Boolean,default=False)
+    created_at=Column(DateTime,default=now)
+
+class Tracking(Base):
+    __tablename__='package_tracking'
+    package_id=Column(Integer,ForeignKey('packages.id'),primary_key=True)
+    lot=Column(String(80))
+    serial=Column(String(80),unique=True)
+    expiry=Column(Date)
+
+class Correction(Base):
+    __tablename__='corrections'
+    id=Column(Integer,primary_key=True)
+    receipt_id=Column(Integer,ForeignKey('receipts.id'),unique=True)
+    reason=Column(String(300))
+    reference=Column(String(80),unique=True)
+    kind=Column(String(24))
+    created_at=Column(DateTime,default=now)
+
+class Feedback(Base):
+    __tablename__='feedback'
+    id=Column(Integer,primary_key=True)
+    user_id=Column(Integer,ForeignKey('users.id'))
+    question=Column(String(500))
+    helpful=Column(Boolean)
+    created_at=Column(DateTime,default=now)
+
+class SiteZone(Base):
+    __tablename__='site_zones'
+    zone=Column(String(120),primary_key=True)
+    site=Column(String(120),nullable=False,index=True)

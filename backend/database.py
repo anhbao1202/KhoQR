@@ -31,4 +31,20 @@ def get_db():
 
 def init_db():
     from backend import models  # noqa
+    import sqlite3
+    from datetime import datetime
+    if DB_PATH.exists() and DB_PATH.stat().st_size:
+        src=sqlite3.connect(DB_PATH.as_uri()+'?mode=ro',uri=True)
+        try:
+            tables={row[0] for row in src.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if 'users' in tables and set(Base.metadata.tables)-tables:
+                root=Path(os.getenv('KHOQR_STORAGE',str(ROOT/'storage')))/'backups'
+                root.mkdir(parents=True,exist_ok=True)
+                dest=sqlite3.connect(root/('before-upgrade-'+datetime.now().strftime('%Y%m%d-%H%M%S-%f')+'.db'))
+                try:
+                    src.backup(dest)
+                    if dest.execute('PRAGMA quick_check').fetchone()!=('ok',):
+                        raise RuntimeError('Bản sao không hợp lệ. Đã dừng nâng cấp.')
+                finally:dest.close()
+        finally:src.close()
     Base.metadata.create_all(bind=engine)
